@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Claim Policy Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #b3003b;
+            /* intense cherry */
+            --accent-1: #ff6b8a;
+            /* light cherry accent */
+            --accent-2: #7a002e;
+            /* deep cherry accent */
+            --card-bg: #ffffff;
+            --muted: #f0d6db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+            color: #0b1220;
+            padding: 28px;
+            background-color: var(--bg-1);
+        }
+
+        /* subtle decorative wallpaper using layered gradients */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(179, 0, 59, 0.16), transparent 10%),
+                radial-gradient(circle at 85% 80%, rgba(255, 105, 145, 0.08), transparent 14%),
+                linear-gradient(180deg, rgba(28, 6, 12, 0.28), rgba(18, 6, 10, 0.52));
+            background-size: cover;
+            filter: blur(0.6px) saturate(120%);
+        }
+
+        /* soft pattern overlay for texture */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            opacity: 0.08;
+            background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 14px);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.85));
+            border-radius: 14px;
+            box-shadow: 0 12px 40px rgba(2, 6, 23, 0.6);
+            overflow: hidden;
+            border: 1px solid rgba(11, 18, 32, 0.06);
+        }
+
+        header {
+            padding: 30px 36px;
+            background: #003049;
+            color: #F0EAD6;
+            border-bottom: 1px solid rgba(11, 18, 32, 0.06)
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            justify-content: center
+        }
+
+        .brand h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 0.4px
+        }
+
+        .subtitle {
+            opacity: 0.95;
+            font-size: 0.95rem;
+            margin-top: 6px;
+            color: rgba(240, 234, 214, 0.95)
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            padding: 30px;
+            align-items: stretch
+        }
+
+        .section {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(11, 18, 32, 0.04);
+            box-shadow: 0 6px 18px rgba(11, 18, 32, 0.06);
+            display: flex;
+            flex-direction: column;
+            /* justify-content: space-between;
+            min-height: 320px */
+            gap: 16px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1
+        }
+
+        .section h2 {
+            color: var(--accent-1);
+            margin-bottom: 8px;
+            font-size: 1.1rem
+        }
+
+        /* iron section: whole panel uses soft iron-grey background and adjusted accents */
+        .section.iron {
+            background: linear-gradient(180deg, #eef3f5, #e6ecef);
+            border-color: rgba(11, 18, 32, 0.02)
+        }
+
+        .section.iron h2 {
+            color: #37474f
+        }
+
+        .section.iron .muted {
+            color: #5c6d72
+        }
+
+        .section.iron .btn {
+            background: linear-gradient(90deg, #7a002e, #ff6b8a);
+            box-shadow: 0 10px 24px rgba(122, 0, 46, 0.12)
+        }
+
+        .section.iron .output {
+            background: #ffffff;
+            color: #0b1220;
+            border: 1px solid rgba(11, 18, 32, 0.04)
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 14px;
+            margin-top: 4px
+        }
+
+        .section .output {
+            margin-top: 14px;
+            flex: 0 1 auto
+        }
+
+        .muted {
+            color: var(--muted);
+            margin-bottom: 12px
+        }
+
+        .field-row {
+            display: flex;
+            gap: 12px
+        }
+
+        input[type=text],
+        textarea {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #e6e9ef;
+            background: #fbfdff;
+            font-size: 0.98rem
+        }
+
+        input[type=text]:focus,
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 6px 18px rgba(99, 102, 241, 0.08);
+            border-color: var(--accent-1)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: none;
+            color: white;
+            background: linear-gradient(90deg, #003049, #005f76);
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 48, 73, 0.18);
+            transition: transform .12s ease, box-shadow .12s
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 36px rgba(0, 48, 73, 0.16)
+        }
+
+        .output {
+            background: #0b1220;
+            color: #e6eef8;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 14px;
+            max-height: 420px;
+            overflow: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Courier New', monospace;
+            white-space: pre-wrap;
+            /* 🔥 yahi game changer hai */
+            line-height: 1.5;
+            font-size: 0.95rem
+        }
+
+        .loading {
+            color: var(--accent-1);
+            font-weight: 700
+        }
+
+        .error {
+            color: #ff6b6b
+        }
+
+        .success {
+            color: #34d399
+        }
+
+        @media (max-width:900px) {
+            main {
+                grid-template-columns: 1fr;
+                padding: 22px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div style="font-size:28px">🏛️</div>
+                <div>
+                    <h1>Smart Claim Policy Analyzer</h1>
+                    <!-- <div class="subtitle">Smart Claim Policy Analyzer</div> -->
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Retrieve Section -->
+            <div class="section iron">
+                <h2>📄 Document Retrieval</h2>
+                <div class="muted">Search for relevant policy clauses</div>
+
+                <div style="display:flex;flex-direction:column;gap:10px">
+                    <div class="field-row">
+                        <input type="text" id="claimType" placeholder="Claim Type (e.g., Flood)" value="Flood">
+                        <input type="text" id="state" placeholder="State (e.g., Florida)" value="Florida">
+                    </div>
+                    <div class="actions">
+                        <select id="situationSelect" class="btn" onchange="selectSituation()"
+                            style="background: linear-gradient(90deg,#7a002e,#ff6b8a); color: white; border: none; padding: 10px 14px; border-radius: 999px; font-weight: 700; cursor: pointer;">
+                            <option value="" style="background-color: #7a002e; color: white;">Select Situation</option>
+                            <option value="Flood" style="background-color: #7a002e; color: white;">Flood</option>
+                            <option value="Fire" style="background-color: #7a002e; color: white;">Fire</option>
+                            <option value="Theft" style="background-color: #7a002e; color: white;">Theft</option>
+                            <option value="Accident" style="background-color: #7a002e; color: white;">Accident</option>
+                            <option value="Hurricane" style="background-color: #7a002e; color: white;">Hurricane
+                            </option>
+                        </select>
+                        <button class="btn" onclick="retrieveDocs()">🔍 Search Documents</button>
+                    </div>
+                </div>
+
+                <div id="retrieveOutput" class="output" style="display:none;"></div>
+            </div>
+
+            <!-- Query Section -->
+            <div class="section iron">
+                <h2>🤖 AI Query</h2>
+                <div class="muted">Ask questions about the policy</div>
+
+                <textarea id="question" placeholder="Ask a question..."
+                    rows="4">What are the coverage requirements for flood claims?</textarea>
+                <div class="actions">
+                    <button class="btn" onclick="queryGroq()">💬 suggestion from ai</button>
+                </div>
+
+                <div id="queryOutput" class="output" style="display:none;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function showOutput(elementId, content, isError = false) {
+            const elem = document.getElementById(elementId);
+            elem.innerHTML = content;
+            elem.className = isError ? 'output error' : 'output success';
+            elem.style.display = 'block';
+        }
+
+
+        function selectSituation() {
+            const select = document.getElementById('situationSelect');
+            const selectedValue = select.value;
+
+            if (selectedValue) {
+                // Left side claim type update
+                document.getElementById('claimType').value = selectedValue;
+
+                // 🔥 RIGHT SIDE AI QUERY AUTO-UPDATE
+                const questionBox = document.getElementById('question');
+                questionBox.value = `What are the coverage requirements for ${selectedValue.toLowerCase()} claims?`;
+            }
+        }
+
+
+        async function retrieveDocs() {
+            const claimType = document.getElementById('claimType').value;
+            const state = document.getElementById('state').value;
+
+            showOutput('retrieveOutput', '<span class="loading">⏳ Searching documents...</span>');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/retrieve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ claim_type: claimType, state: state })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.results) {
+                    let output = `✅ Found ${data.results.length} relevant clauses:\n\n`;
+                    data.results.forEach((r, i) => {
+                        output += `📌 Result ${i + 1}\n`;
+                        output += `Citation: ${r.citation}\n`;
+                        output += `Content: ${r.text}\n\n`;
+                    });
+                    showOutput('retrieveOutput', output);
+                } else {
+                    showOutput('retrieveOutput', `❌ Error: ${data.error || 'Unknown error'}`, true);
+                }
+            } catch (error) {
+                showOutput('retrieveOutput', `❌ Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function queryGroq() {
+            const question = document.getElementById('question').value;
+
+            if (!question.trim()) {
+                showOutput('queryOutput', '❌ Please enter a question', true);
+                return;
+            }
+
+            showOutput('queryOutput', '<span class="loading">⏳ Getting AI response...</span>');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.response) {
+                    let output = `🤖 AI Response:\n${data.response}\n\n`;
+                    output += `─────────────────────────────────\n`;
+                    output += `📚 Context Used (${data.context_used.length} sources):\n\n`;
+                    data.context_used.forEach((c, i) => {
+                        output += `[${i + 1}] ${c.citation}\n${c.text}\n\n`;
+                    });
+                    showOutput('queryOutput', output);
+                } else {
+                    showOutput('queryOutput', `❌ Error: ${data.error || 'Unknown error'}`, true);
+                }
+            } catch (error) {
+                showOutput('queryOutput', `❌ Connection error: ${error.message}\n\nMake sure the API is running on http://localhost:5000`, true);
+            }
+        }
+    </script>
+</body>
+
+</html>
